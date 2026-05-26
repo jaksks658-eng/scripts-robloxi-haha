@@ -1,0 +1,238 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local TargetGuiParent = LocalPlayer:WaitForChild("PlayerGui", 15)
+
+-- Configuração de Cores (Tema Roxo / Rosa Neon)
+local UI_Color_Purple = Color3.fromRGB(35, 5, 50)
+local UI_Color_PinkNeon = Color3.fromRGB(255, 0, 150)
+local UI_Color_BtnDark = Color3.fromRGB(55, 15, 75)
+
+------------------------------------------------------------------------
+-- LIMPEZA DE INTERFACES ANTERIORES
+------------------------------------------------------------------------
+if TargetGuiParent:FindFirstChild("HJPL_UltimateHub") then TargetGuiParent["HJPL_UltimateHub"]:Destroy() end
+if TargetGuiParent:FindFirstChild("HJPL_UltimateToggle") then TargetGuiParent["HJPL_UltimateToggle"]:Destroy() end
+
+------------------------------------------------------------------------
+-- INTERFACE VISUAL MESTRE (UNIFICADA)
+------------------------------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HJPL_UltimateHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = TargetGuiParent
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 330, 0, 175)
+MainFrame.Position = UDim2.new(0.5, -165, 0.4, -87)
+MainFrame.BackgroundColor3 = UI_Color_Purple
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+local Border = Instance.new("Frame")
+Border.Size = UDim2.new(1, 4, 1, 4)
+Border.Position = UDim2.new(0, -2, 0, -2)
+Border.BackgroundColor3 = UI_Color_PinkNeon
+Border.BorderSizePixel = 0
+Border.ZIndex = MainFrame.ZIndex - 1
+Border.Parent = MainFrame
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", Border).CornerRadius = UDim.new(0, 12)
+
+-- Botão de Fechar
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Position = UDim2.new(1, -30, 0, 8)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = UI_Color_PinkNeon
+CloseBtn.TextSize = 18
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Parent = MainFrame
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+
+-- Botão Flutuante Lateral (Minimizar)
+local ToggleGui = Instance.new("ScreenGui")
+ToggleGui.Name = "HJPL_UltimateToggle"
+ToggleGui.ResetOnSpawn = false
+ToggleGui.Parent = TargetGuiParent
+
+local ToggleFrame = Instance.new("Frame")
+ToggleFrame.Size = UDim2.new(0, 45, 0, 45)
+ToggleFrame.Position = UDim2.new(0, 15, 0.25, 0)
+ToggleFrame.BackgroundColor3 = UI_Color_Purple
+ToggleFrame.Parent = ToggleGui
+
+local ToggleBorder = Instance.new("Frame")
+ToggleBorder.Size = UDim2.new(1, 4, 1, 4)
+ToggleBorder.Position = UDim2.new(0, -2, 0, -2)
+ToggleBorder.BackgroundColor3 = UI_Color_PinkNeon
+ToggleBorder.ZIndex = ToggleFrame.ZIndex - 1
+ToggleBorder.Parent = ToggleFrame
+
+Instance.new("UICorner", ToggleFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", ToggleBorder).CornerRadius = UDim.new(0, 8)
+
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(1, 0, 1, 0)
+ToggleBtn.BackgroundTransparency = 1
+ToggleBtn.Text = "HJ"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 16
+ToggleBtn.Font = Enum.Font.SourceSansBold
+ToggleBtn.Parent = ToggleFrame
+ToggleBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -40, 0, 30)
+Title.Position = UDim2.new(0, 15, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "HJPL - Sell Lemons Ultimate v2"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.SourceSansBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+------------------------------------------------------------------------
+-- CHAVES DE CONTROLE DO HUB
+------------------------------------------------------------------------
+local AutoPickFruits = false
+local AutoBuildBase = false
+
+-- ABA 1: AUTO COLETAR FRUTAS (FUNCIONANDO)
+local Btn1 = Instance.new("TextButton")
+Btn1.Size = UDim2.new(0, 310, 0, 45)
+Btn1.Position = UDim2.new(0, 10, 0, 45)
+Btn1.BackgroundColor3 = UI_Color_BtnDark
+Btn1.Text = "Auto Collect Fruits: DESLIGADO"
+Btn1.TextColor3 = Color3.fromRGB(255, 100, 100)
+Btn1.TextSize = 14
+Btn1.Font = Enum.Font.SourceSansBold
+Btn1.Parent = MainFrame
+Instance.new("UICorner", Btn1).CornerRadius = UDim.new(0, 6)
+
+Btn1.MouseButton1Click:Connect(function()
+    AutoPickFruits = not AutoPickFruits
+    if AutoPickFruits then
+        Btn1.Text = "Auto Collect Fruits: LIGADO"
+        Btn1.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        Btn1.Text = "Auto Collect Fruits: DESLIGADO"
+        Btn1.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end)
+
+-- ABA 2: AUTO CONSTRUIR BASE (CORRIGIDO)
+local Btn2 = Instance.new("TextButton")
+Btn2.Size = UDim2.new(0, 310, 0, 45)
+Btn2.Position = UDim2.new(0, 10, 0, 105)
+Btn2.BackgroundColor3 = UI_Color_BtnDark
+Btn2.Text = "Auto Build Base: DESLIGADO"
+Btn2.TextColor3 = Color3.fromRGB(255, 100, 100)
+Btn2.TextSize = 14
+Btn2.Font = Enum.Font.SourceSansBold
+Btn2.Parent = MainFrame
+Instance.new("UICorner", Btn2).CornerRadius = UDim.new(0, 6)
+
+Btn2.MouseButton1Click:Connect(function()
+    AutoBuildBase = not AutoBuildBase
+    if AutoBuildBase then
+        Btn2.Text = "Auto Build Base: LIGADO"
+        Btn2.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        Btn2.Text = "Auto Build Base: DESLIGADO"
+        Btn2.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end)
+
+------------------------------------------------------------------------
+-- LOOP 1: AUTO COLETAR FRUTAS (RAIO DE PROXIMIDADE)
+------------------------------------------------------------------------
+task.spawn(function()
+    while true do
+        task.wait(0.15)
+        if AutoPickFruits and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local myPos = LocalPlayer.Character.HumanoidRootPart.Position
+            pcall(function()
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj.Name == "Fruit" and obj:IsA("BasePart") then
+                        if (obj.Position - myPos).Magnitude < 250 then
+                            local clickTarget = obj:FindFirstChild("ClickPart") or obj
+                            local cd = clickTarget:FindFirstChildOfClass("ClickDetector")
+                            
+                            if cd then
+                                fireclickdetector(cd)
+                            else
+                                local tempCD = Instance.new("ClickDetector")
+                                tempCD.Parent = clickTarget
+                                fireclickdetector(tempCD)
+                                tempCD:Destroy()
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+------------------------------------------------------------------------
+-- LOOP 2: AUTO CONSTRUIR BASE (SISTEMA HÍBRIDO ULTRA REFORÇADO)
+------------------------------------------------------------------------
+task.spawn(function()
+    while true do
+        task.wait(0.4)
+        if AutoBuildBase and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local hrp = LocalPlayer.Character.HumanoidRootPart
+            pcall(function()
+                local meuTycoon = nil
+                
+                -- Método 1: Busca direta pelo Dono do Slot (Owner / Player)
+                for _, t in ipairs(workspace:GetChildren()) do
+                    if t.Name:find("Tycoon") then
+                        local owner = t:FindFirstChild("Owner") or t:FindFirstChild("Player") or t:FindFirstChild("PlayerName")
+                        if owner and (owner.Value == LocalPlayer or owner.Value == LocalPlayer.Name) then
+                            meuTycoon = t
+                            break
+                        end
+                    end
+                end
+                
+                -- Método 2: Fallback Silencioso (Se o Método 1 falhar, usa aproximação da base inteira, não só dos botões)
+                if not meuTycoon then
+                    local menorDistancia = math.huge
+                    for _, t in ipairs(workspace:GetChildren()) do
+                        if t.Name:find("Tycoon") then
+                            -- Mede a distância baseada no centro do modelo do Tycoon
+                            local centro = t:FindFirstChild("PrimaryPart") or t:FindFirstChildOfClass("BasePart")
+                            if centro then
+                                local d = (hrp.Position - centro.Position).Magnitude
+                                if d < menorDistancia and d < 300 then
+                                    menorDistancia = d
+                                    meuTycoon = t
+                                end
+                            end
+                        end
+                    end
+                end
+                
+                -- Executa a compra rápida se achou o lote por qualquer um dos métodos
+                if meuTycoon then
+                    -- Procura em todas as subpastas (Purchases, Buttons, etc.) para não deixar passar nada
+                    for _, b in ipairs(meuTycoon:GetDescendants()) do
+                        if b:IsA("BasePart") and (b.Name == "Button" or b.Name:find("Buy") or b.Name:find("Pad")) then
+                            if b:FindFirstChildOfClass("TouchTransmitter") then
+                                firetouchinterest(hrp, b, 0)
+                                task.wait(0.01)
+                                firetouchinterest(hrp, b, 1)
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
